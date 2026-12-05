@@ -2,8 +2,8 @@
 # (a fase 3 rodou so o YOLO11s; YOLO11n e YOLO11s empatam na validacao do fold principal: AP .293 / .292, F1 .628 / .628).
 # Mesma receita, epocas e batch dos demais capilares (capilar_champion, 60 epocas, batch 8). Estimativa: ~1h50 por execucao (~8-10 h no total).
 # Rodar da raiz do repositorio:
-#   python -m benchmark.runner run benchmark/configs/phase7_capilar_11n_folds.yaml --results D:\projeto_placentas_clayton\benchmark_results
-# Para interromper: criar o arquivo STOP em D:\projeto_placentas_clayton\benchmark_results (termina a execucao atual e sai; rodar o mesmo comando retoma).
+#   python -m benchmark.runner run benchmark/configs/phase7_capilar_11n_folds.yaml --results D:\projeto_placentas_clayton\experimentos\benchmark
+# Para interromper: criar o arquivo STOP em D:\projeto_placentas_clayton\experimentos\benchmark (termina a execucao atual e sai; rodar o mesmo comando retoma).
 defaults:
   fold: primary
   seed: 0

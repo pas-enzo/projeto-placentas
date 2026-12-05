@@ -24,7 +24,7 @@ from benchmark.eval.instances import Inst, from_full
 
 CLASSES = {"rfdetr-seg-nano": "RFDETRSegNano", "rfdetr-seg-small": "RFDETRSegSmall", "rfdetr-seg-medium": "RFDETRSegMedium"}
 # The library downloads its pretrained file to the path it is given (the current directory by default): keep it on D:.
-WEIGHTS_DIR = Path(r"D:\projeto_placentas_clayton\weights_rfdetr")
+WEIGHTS_DIR = Path(r"D:\projeto_placentas_clayton\modelos\pre_treinados\rfdetr")
 
 
 def _new_model(name: str, weights: str | None = None, resolution: int | None = None):

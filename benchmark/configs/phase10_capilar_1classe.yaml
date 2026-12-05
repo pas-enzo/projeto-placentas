@@ -1,11 +1,11 @@
 # Fase 10 (2026-11-25): teste do modelo de capilares treinado SÓ com a classe Capilar.
 # Os modelos de capilares foram treinados com duas classes (capilar e microcotilédone) e avaliados só na de capilar.
 # Mesmo modelo, épocas, lote e receita do capilar adotado (capilar__...yolo11s-seg__none__<fold>), na vista
-# capilar_tiles3x3_1c (scripts/data/build_view_capilar_1c.py). Única diferença: os rótulos de microcotilédone saem do treino.
+# capilar_tiles3x3_1c (scripts/dados/build_view_capilar_1c.py). Única diferença: os rótulos de microcotilédone saem do treino.
 # Observação: o otimizador automático do Ultralytics ajusta a taxa inicial pelo número de classes (0,002 com 1 classe,
 # contra 0,00167 com 2), então esse ajuste acompanha a mudança.
 # Ordem: fold principal primeiro (resultado comparável com o já reportado), depois as outras cinco rotações.
-#   python -m benchmark.runner run benchmark/configs/phase10_capilar_1classe.yaml --results D:\projeto_placentas_clayton\benchmark_results
+#   python -m benchmark.runner run benchmark/configs/phase10_capilar_1classe.yaml --results D:\projeto_placentas_clayton\experimentos\benchmark
 defaults:
   family: ultralytics
   seed: 0

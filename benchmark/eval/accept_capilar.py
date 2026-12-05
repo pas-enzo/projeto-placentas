@@ -21,7 +21,7 @@ from pipeline.capilar import CapilarModel
 from pipeline.config import PipelineConfig
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 4
-VALID = Path(r"D:\projeto_placentas_clayton\datasat_v3.1_yolo11_og_size\valid\images")
+VALID = Path(r"D:\projeto_placentas_clayton\datasets\originais\anotados_180_roboflow\valid\images")
 cfg = PipelineConfig()
 files = sorted(glob.glob(str(VALID / "*")))[:: max(1, 27 // N)][:N]
 

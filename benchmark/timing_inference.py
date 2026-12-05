@@ -28,7 +28,7 @@ from benchmark.adapters.ultralytics_adapter import UltralyticsPredictor
 from benchmark.core import RESULTS, read_json, write_json
 from benchmark.eval import sliced
 
-FOLD = Path(r"D:\projeto_placentas_clayton\datasets_v4\test-ZAZA_val-TOSTADA")
+FOLD = Path(r"D:\projeto_placentas_clayton\datasets\splits_por_egua\test-ZAZA_val-TOSTADA")
 DEFAULT = ["micro:yolo26s-seg.pt", "micro:yolo26m-seg.pt", "micro:yolo11m-seg.pt",
            "capilar:yolo11s-seg.pt", "capilar:yolo26s-seg.pt"]
 EXTS = {".jpg", ".jpeg", ".png"}

@@ -3,8 +3,8 @@
 # (capilar_champion, 60 epocas, batch 8; o runner reduz o batch sozinho se faltar memoria na GPU de 4 GB). Pesos ja existem localmente
 # (usados no micro), sem download. Estimativa: ~12-16 h no total, mas pode ser mais se o batch for reduzido.
 # Rodar da raiz do repositorio:
-#   python -m benchmark.runner run benchmark/configs/phase8_capilar_medios.yaml --results D:\projeto_placentas_clayton\benchmark_results
-# Para interromper: criar o arquivo STOP em D:\projeto_placentas_clayton\benchmark_results (termina a execucao atual e sai; rodar o mesmo comando retoma).
+#   python -m benchmark.runner run benchmark/configs/phase8_capilar_medios.yaml --results D:\projeto_placentas_clayton\experimentos\benchmark
+# Para interromper: criar o arquivo STOP em D:\projeto_placentas_clayton\experimentos\benchmark (termina a execucao atual e sai; rodar o mesmo comando retoma).
 defaults:
   family: ultralytics
   fold: primary

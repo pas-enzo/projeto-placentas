@@ -2,9 +2,9 @@
 # Mesmos modelos, épocas, batch e receita dos campeões normalizados da fase 2 e dos modelos 'none' deste mesmo fold:
 #   micro:  yolo26s-seg, 120 épocas, batch 8, micro_bench   (none: micro__...yolo26s-seg__none__test-TOSTADA_val-ROSILHA-M)
 #   capilar: yolo11s-seg, 60 épocas, batch 8, capilar_champion (none: capilar__...yolo11s-seg__none__test-TOSTADA_val-ROSILHA-M)
-# Pré-requisito: vistas normalizadas do fold (scripts/data/build_views.py --fold test-TOSTADA_val-ROSILHA-M --norm reinhard).
+# Pré-requisito: vistas normalizadas do fold (scripts/dados/build_views.py --fold test-TOSTADA_val-ROSILHA-M --norm reinhard).
 # Rodar da raiz do repositório:
-#   python -m benchmark.runner run benchmark/configs/phase6_tostada_reinhard.yaml --results D:\projeto_placentas_clayton\benchmark_results
+#   python -m benchmark.runner run benchmark/configs/phase6_tostada_reinhard.yaml --results D:\projeto_placentas_clayton\experimentos\benchmark
 # Para interromper: criar o arquivo STOP na pasta de resultados.
 defaults:
   family: ultralytics

@@ -1,6 +1,6 @@
 """Stain / color normalization of native fields, using established libraries.
 
-Methods (names used by `--norm` in scripts/data/build_views.py) and where each comes from:
+Methods (names used by `--norm` in scripts/dados/build_views.py) and where each comes from:
   none         identity (baseline)
   macenko      torchstain (numpy backend) MacenkoNormalizer   - Macenko et al., ISBI 2009
   reinhard     torchstain (numpy backend) ReinhardNormalizer  - Reinhard et al., IEEE CG&A 2001

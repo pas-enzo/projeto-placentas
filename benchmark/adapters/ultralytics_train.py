@@ -12,7 +12,7 @@ from pathlib import Path
 from benchmark import recipes
 from benchmark.core import RunSpec, view_dir
 
-LOCAL_WEIGHT_DIRS = [Path(r"D:\projeto_placentas_clayton\weights_ultralytics"),
+LOCAL_WEIGHT_DIRS = [Path(r"D:\projeto_placentas_clayton\modelos\pre_treinados\ultralytics"),
                      Path(__file__).resolve().parents[2] / "archive" / "weights_base"]
 
 

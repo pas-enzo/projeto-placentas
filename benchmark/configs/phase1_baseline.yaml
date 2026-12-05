@@ -1,5 +1,5 @@
 # Fase 1 - linha de base (sem normalização), fold primário (teste=ZAZA, val=TOSTADA).
-#   python -m benchmark.runner run benchmark/configs/phase1_baseline.yaml --results D:\projeto_placentas_clayton\benchmark_results
+#   python -m benchmark.runner run benchmark/configs/phase1_baseline.yaml --results D:\projeto_placentas_clayton\experimentos\benchmark
 # Interrompível (Ctrl+C ou arquivo STOP); ao rodar de novo continua da última execução concluída.
 # Regra de justiça: uma receita por tarefa para TODOS os modelos da família (benchmark/recipes.py).
 # Só entram famílias que o runner já executa (ultralytics). As demais ficam comentadas até o adaptador existir.

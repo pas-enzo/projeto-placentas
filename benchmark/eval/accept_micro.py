@@ -1,6 +1,6 @@
 """Acceptance test: the new metrics must reproduce the known YOLO-micro numbers on the OLD validation set.
 
-Known (scripts/validation/reproduce_validation.py, conf 0.46, 27 images, greedy IoU>=0.5):
+Known (legado/scripts/validation/reproduce_validation.py, conf 0.46, 27 images, greedy IoU>=0.5):
   P 0.9061  R 0.8721  F1 0.8888  mean IoU 0.8809  area err (sum) 0.0062  area err (union) 0.0657
 Run: python -m benchmark.eval.accept_micro
 """
@@ -16,8 +16,8 @@ from benchmark.eval.instances import read_gt_polygons
 from benchmark.eval.metrics import calibrate_conf, coco_ap, instance_metrics, morphometry, pixel_metrics
 
 ROOT = Path(__file__).resolve().parents[2]
-VALID = Path(r"D:\projeto_placentas_clayton\dataset_v2_ready_for_yolo\valid")
-WEIGHTS = ROOT / "archive/experiments/v2_yolo_early/runs/segment/placentas_v11_aug_v2/weights/best.pt"
+VALID = Path(r"D:\projeto_placentas_clayton\datasets\legado\dataset_v2_ready_for_yolo\valid")
+WEIGHTS = ROOT / "legado/archive/experiments/v2_yolo_early/runs/segment/placentas_v11_aug_v2/weights/best.pt"
 
 pred = UltralyticsPredictor(WEIGHTS, imgsz=640, conf=0.001)
 images = []

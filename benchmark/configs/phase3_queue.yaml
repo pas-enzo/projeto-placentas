@@ -1,5 +1,5 @@
 # Fila da fase 3, em ordem de prioridade (o que não couber no prazo continua depois: basta rodar o mesmo comando).
-#   python -m benchmark.runner run benchmark/configs/phase3_queue.yaml --results D:\projeto_placentas_clayton\benchmark_results
+#   python -m benchmark.runner run benchmark/configs/phase3_queue.yaml --results D:\projeto_placentas_clayton\experimentos\benchmark
 # Bloco 1-2: Mask R-CNN (protocolo REDUZIDO de épocas por custo: v2 ~205 s/época no micro, v1 ~45 s/época).
 # Bloco 3-4: finalistas YOLO da fase 1 repetidos nos outros 5 folds (média +- desvio entre éguas).
 defaults:

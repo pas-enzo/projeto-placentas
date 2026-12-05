@@ -1,5 +1,5 @@
 # Fase 5 (retomada de 2026-11-09). Roda com (da raiz do repositório):
-#   python -m benchmark.runner run benchmark/configs/phase5_queue.yaml --results D:\projeto_placentas_clayton\benchmark_results
+#   python -m benchmark.runner run benchmark/configs/phase5_queue.yaml --results D:\projeto_placentas_clayton\experimentos\benchmark
 # Bloco 1: YOLO26s no capilar nos outros 5 folds, para comparar com o YOLO11s (único finalista do capilar com 6 folds).
 #          Mesma receita e mesmas épocas do fold principal (capilar_champion, 60 épocas, batch 8). ~2,4 h por execução.
 # Para interromper: criar o arquivo STOP na pasta de resultados (termina a execução atual e sai).

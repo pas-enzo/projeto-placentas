@@ -24,8 +24,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-DATASETS = Path(r"D:\projeto_placentas_clayton\datasets_v4")
-RESULTS = Path(r"D:\projeto_placentas_clayton\benchmark_results")
+DATASETS = Path(r"D:\projeto_placentas_clayton\datasets\splits_por_egua")
+RESULTS = Path(r"D:\projeto_placentas_clayton\experimentos\benchmark")
 sys.path.insert(0, str(REPO / "scripts" / "data"))
 
 TASKS = ("micro", "capilar")

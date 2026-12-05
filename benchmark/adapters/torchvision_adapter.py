@@ -23,7 +23,7 @@ import numpy as np
 from benchmark.core import RunSpec, view_dir, write_json
 from benchmark.eval.instances import Inst, from_full
 
-os.environ.setdefault("TORCH_HOME", r"D:\projeto_placentas_clayton\weights_torchvision")  # keep downloads off C:
+os.environ.setdefault("TORCH_HOME", r"D:\projeto_placentas_clayton\modelos\pre_treinados\torchvision")  # keep downloads off C:
 
 BUILDERS = {"maskrcnn_resnet50_fpn": "MaskRCNN_ResNet50_FPN_Weights", "maskrcnn_resnet50_fpn_v2": "MaskRCNN_ResNet50_FPN_V2_Weights"}
 

@@ -24,7 +24,7 @@ def fov_size_warning(width: int, height: int) -> str | None:
 
 
 def _is_repo_root(p: Path) -> bool:
-    return (p / ".git").exists() and (p / "v3_capilar_yolo11s").exists()
+    return (p / "caminhos.py").exists() and (p / "pipeline").is_dir()
 
 
 def discover_repo_root(start: Path | None = None) -> Path:
@@ -38,7 +38,17 @@ def discover_repo_root(start: Path | None = None) -> Path:
             if p == p.parent:
                 break
             p = p.parent
-    raise RuntimeError("Repo root not found (.git + v3_capilar_yolo11s)")
+    raise RuntimeError("Repo root not found (caminhos.py + pipeline/)")
+
+
+def _adotado(nome: str) -> str:
+    """Peso adotado pela interface (modelos/adotados; ver caminhos.py)."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from caminhos import ADOTADOS
+
+    return str(ADOTADOS / nome)
 
 
 @dataclass
@@ -52,15 +62,15 @@ class PipelineConfig:
 
     # Microcotyledon (RF-DETR Seg Large)
     micro_ckpt: str = (
-        "v2_rfdetr_seg_large_opt_v1/artifacts/runs/seg_large_r672_auto/checkpoint_best_total.pth"
+        "legado/v2_rfdetr_seg_large_opt_v1/artifacts/runs/seg_large_r672_auto/checkpoint_best_total.pth"
     )
     micro_conf: float = 0.44
     micro_resolution: int = 672
 
     # Microcotyledon (YOLO26s-seg, same stretch-640 view). Benchmark champion, trained with the mare-wise split
-    # (primary fold: test ZAZA, val TOSTADA); conf* 0.50 = max F1 on validation. Provenance: weights_pipeline/ORIGEM.txt.
-    # Previous champion (random split): archive/experiments/v2_yolo_early/runs/segment/placentas_v11_aug_v2/weights/best.pt, conf 0.46.
-    micro_yolo_ckpt: str = r"D:\projeto_placentas_clayton\weights_pipeline\micro_yolo26s_fold_principal.pt"
+    # (primary fold: test ZAZA, val TOSTADA); conf* 0.50 = max F1 on validation. Provenance: modelos/adotados/ORIGEM.txt.
+    # Previous champion (random split): legado/archive/experiments/v2_yolo_early/runs/segment/placentas_v11_aug_v2/weights/best.pt, conf 0.46.
+    micro_yolo_ckpt: str = field(default_factory=lambda: _adotado("micro_yolo26s_fold_principal.pt"))
     micro_yolo_name: str = "YOLO26s-seg"
     micro_yolo_conf: float = 0.50
     micro_yolo_imgsz: int = 640
@@ -72,8 +82,8 @@ class PipelineConfig:
     )  # ≈ 0.3557
 
     # Capillary (YOLO11s-seg + SAHI on native FOV). Benchmark champion, mare-wise split (primary fold), conf* 0.30 on
-    # validation tiles. Previous champion: v3_capilar_yolo11s/runs/capilar_yolo11s_tiled_v4/weights/best.pt, conf 0.33.
-    capilar_ckpt: str = r"D:\projeto_placentas_clayton\weights_pipeline\capilar_yolo11s_fold_principal.pt"
+    # validation tiles. Previous champion: legado/v3_capilar_yolo11s/runs/capilar_yolo11s_tiled_v4/weights/best.pt, conf 0.33.
+    capilar_ckpt: str = field(default_factory=lambda: _adotado("capilar_yolo11s_fold_principal.pt"))
     capilar_conf: float = 0.30
     capilar_imgsz: int = 640
     capilar_slice_w: int = 1380

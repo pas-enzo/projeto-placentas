@@ -39,7 +39,7 @@ CAP_FACTOR = UM_PX ** 2                    # um2 por px2 nativo (capilar)
 MICRO_FACTOR = UM_PX ** 2 * (F.FIELD_W / 640) * (F.FIELD_H / 640)   # um2 por px2 do campo esticado 640x640 (micro)
 FIELD_UM2 = F.FIELD_W * F.FIELD_H * CAP_FACTOR
 GRUPO = {"train": "treino", "valid": "validacao", "test": "teste"}
-PRIORITY = ["A_none", "A_reinhard", "B_reinhard", "OOF_none"]
+PRIORITY = ["A_none", "A_reinhard", "B_reinhard", "OOF_none", "OOF_reinhard"]
 ALL_VARIANTS = PRIORITY + [v for v in F.VARIANTS if v not in PRIORITY]
 TAIL = None
 
@@ -58,8 +58,50 @@ def list_fields(limit: int | None = None) -> list[dict]:
     return out[:limit] if limit else out
 
 
-def input_path(fl: dict, norm: str) -> Path:
-    return fl["path"] if norm == "none" else FD / f"native_{norm}" / fl["split"] / "images" / (fl["stem"] + ".png")
+def fold_dir(mare: str) -> Path:
+    """Pasta do fold em que a egua foi o TESTE (o fold principal tem teste ZAZA)."""
+    if mare == "ZAZA":
+        return FD
+    ds = list(FD.parent.glob(f"test-{mare}_val-*"))
+    assert len(ds) == 1, (mare, ds)
+    return ds[0]
+
+
+def oof_native_path(fl: dict, norm: str) -> Path:
+    """Campo normalizado com a referencia do fold em que a egua dele foi o teste."""
+    return fold_dir(fl["egua"]) / f"native_{norm}" / "test" / "images" / (fl["stem"] + ".png")
+
+
+def input_path(fl: dict, norm: str, oof: bool = False) -> Path:
+    if norm == "none":
+        return fl["path"]
+    if oof:
+        return oof_native_path(fl, norm)
+    return FD / f"native_{norm}" / fl["split"] / "images" / (fl["stem"] + ".png")
+
+
+def ensure_oof_native(norm: str, fields: list[dict]) -> None:
+    """Gera (so o que falta) os campos de teste normalizados de cada fold, com a referencia SALVA daquele fold
+    (reference_<norm>.json, ajustada nos campos de treino do fold), do mesmo jeito que o build_views."""
+    from benchmark.views.stain import StainNormalizer, _read_rgb
+
+    for mare in sorted({f["egua"] for f in fields}):
+        fd = fold_dir(mare)
+        falta = [f for f in fields if f["egua"] == mare and not oof_native_path(f, norm).exists()]
+        if not falta:
+            continue
+        ref = json.loads((fd / f"reference_{norm}.json").read_text(encoding="utf-8"))["reference"]
+        norm_ = StainNormalizer(norm).fit(sorted((fd / "native" / "train" / "images").iterdir()), saved_ref=ref)
+        for f in falta:
+            src = fd / "native" / "test" / "images" / f["arquivo"]
+            assert src.exists(), src
+            dst = oof_native_path(f, norm)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            out, _ = norm_.transform(_read_rgb(src))
+            tmp = dst.with_name(dst.stem + ".tmp.png")
+            cv2.imwrite(str(tmp), cv2.cvtColor(out, cv2.COLOR_RGB2BGR))
+            tmp.replace(dst)
+        print(f"[{norm}] {mare}: {len(falta)} campos de teste normalizados com a referencia do fold {fd.name}", flush=True)
 
 
 def native_ready(norm: str) -> bool:
@@ -101,22 +143,28 @@ def cmd_gt(a) -> None:
 
 
 # ------------------------------------------------------------------ modelos
-def per_fold_models() -> dict:
-    """{egua: (micro_w, micro_conf, cap_w, cap_conf)} dos modelos 'none' de cada fold, pela egua que foi TESTE."""
+def per_fold_models(norm: str = "none") -> dict:
+    """{egua: (micro_w, micro_conf, cap_w, cap_conf)} dos modelos treinados com `norm` em cada fold, pela egua que foi
+    TESTE. So as runs concluidas (DONE) da vista padrao (exclui variantes como o capilar so com a classe Capilar)."""
     df = pd.read_csv(BENCH / "results.csv")
     df["fold"] = df["fold"].fillna("primary")
+    df = df[(df.norm == norm) & ~df.run_id.str.contains(f"__{norm}-")]
+    df = df[[(BENCH / r / "DONE").exists() for r in df.run_id]]
     out = {}
-    for _, r in df[(df.norm == "none")].iterrows():
+    for _, r in df.iterrows():
         if (r.task, r.model) not in (("micro", F.MICRO_MODEL), ("capilar", F.CAP_MODEL)):
             continue
         mare = "ZAZA" if r.fold == "primary" else re.match(r"test-(.+?)_val-", r.fold).group(1)
         w = BENCH / r.run_id / "train" / "run" / "weights" / "best.pt"
         e = out.setdefault(mare, {})
+        assert r.task not in e, f"mais de uma run {norm} de {r.task} no fold de teste {mare}"
+        assert w.exists(), w
         e[r.task] = (w, float(r.val_conf_star))
     return {m: (v["micro"][0], v["micro"][1], v["capilar"][0], v["capilar"][1]) for m, v in out.items()}
 
 
-def run_group(variant: str, fields: list[dict], mw, mconf, cw, cconf, input_norm: str, pdir: Path) -> None:
+def run_group(variant: str, fields: list[dict], mw, mconf, cw, cconf, input_norm: str, pdir: Path,
+              oof: bool = False) -> None:
     import torch
 
     from pipeline.capilar import CapilarModel
@@ -132,8 +180,9 @@ def run_group(variant: str, fields: list[dict], mw, mconf, cw, cconf, input_norm
         if stop_requested():
             print("STOP encontrado: saindo.", flush=True)
             sys.exit(0)
-        src = input_path(fl, input_norm)
+        src = input_path(fl, input_norm, oof)
         bgr = cv2.imread(str(src))
+        assert bgr is not None, src
         t0 = time.time()
         rm = micro.predict_bgr(bgr)
         t1 = time.time()
@@ -146,6 +195,7 @@ def run_group(variant: str, fields: list[dict], mw, mconf, cw, cconf, input_norm
                             **{f"cap_{k}": x for k, x in F.pack(ci, rc.confidences[: len(ci)]).items()})
         row = {"lamina": fl["lamina"], "egua": fl["egua"], "grupo": fl["grupo"], "arquivo": fl["arquivo"], "variante": variant,
                "conf_micro": mconf, "conf_capilar": cconf,
+               "run_micro": Path(mw).parents[3].name, "run_capilar": Path(cw).parents[3].name,
                "micro_n": rm.count, "micro_area_um2": rm.area_um2, "micro_area_uniao_um2": rm.area_union_um2,
                "micro_pct_do_campo": 100 * rm.area_union_um2 / FIELD_UM2, "capilar_n": rc.count,
                "capilar_area_um2": rc.area_um2, "capilar_area_uniao_um2": rc.area_union_um2,
@@ -162,15 +212,19 @@ def run_group(variant: str, fields: list[dict], mw, mconf, cw, cconf, input_norm
 def cmd_infer(a) -> None:
     fields = list_fields(a.limit)
     table = F.model_table()
-    folds = per_fold_models()
     for v in [x for x in ALL_VARIANTS if not a.variants or x in a.variants]:
         pdir = OUT / "pred" / v
         pdir.mkdir(parents=True, exist_ok=True)
-        if v == "OOF_none":
+        if v.startswith("OOF_"):
+            n = v.split("_", 1)[1]
+            folds = per_fold_models(n)
+            assert set(folds) == {f["egua"] for f in fields} or a.limit or TAIL, (v, sorted(folds))
+            if n != "none":
+                ensure_oof_native(n, fields)
             for mare in sorted({f["egua"] for f in fields}):
                 mw, mc, cw, cc = folds[mare]
-                print(f"[OOF_none] egua {mare}: modelos do fold em que ela foi o teste", flush=True)
-                run_group(v, [f for f in fields if f["egua"] == mare], mw, mc, cw, cc, "none", pdir)
+                print(f"[{v}] egua {mare}: modelos do fold em que ela foi o teste ({Path(mw).parents[3].name})", flush=True)
+                run_group(v, [f for f in fields if f["egua"] == mare], mw, mc, cw, cc, n, pdir, oof=True)
             continue
         mn, imn = F.variant_norms(v)
         if not native_ready(imn):
@@ -238,13 +292,14 @@ def cmd_report(a) -> None:
 def cmd_imagens(a) -> None:
     ds = 4
     for v in [x for x in (a.variants or ["A_none", "A_reinhard"])]:
-        mn, imn = (("none", "none") if v == "OOF_none" else F.variant_norms(v))
-        for fl in [f for f in list_fields(a.limit) if a.todos or f["grupo"] == "teste"]:
+        oof = v.startswith("OOF_")
+        imn = v.split("_", 1)[1] if oof else F.variant_norms(v)[1]
+        for fl in [f for f in list_fields(a.limit) if a.todos or oof or f["grupo"] == "teste"]:
             dest = OUT / "imagens_comparativas" / v / f"{fl['lamina']}.jpg"
             npz = OUT / "pred" / v / f"{fl['lamina']}.npz"
-            if dest.exists() or not npz.exists() or not input_path(fl, imn).exists():
+            if dest.exists() or not npz.exists() or not input_path(fl, imn, oof).exists():
                 continue
-            img = cv2.imread(str(input_path(fl, imn)))
+            img = cv2.imread(str(input_path(fl, imn, oof)))
             base = cv2.resize(img, (F.FIELD_W // ds, F.FIELD_H // ds), interpolation=cv2.INTER_AREA)
             z = np.load(npz)
             gm, gc = gt_instances(fl)
@@ -255,7 +310,8 @@ def cmd_imagens(a) -> None:
             F._paint(p, F.unpack(z, "micro"), sxm, sym, 0, 0, (60, 200, 60), .25)
             F._paint(p, F.unpack(z, "cap"), 1 / ds, 1 / ds, 0, 0, (255, 140, 0), .45)
             row = json.loads((OUT / "pred" / v / f"{fl['lamina']}.json").read_text(encoding="utf-8"))
-            panels = [F._label(base, f"{fl['lamina']} ({fl['grupo']}) | {v}: imagem de entrada"),
+            grupo = "modelo sem esta egua no treino" if oof else fl["grupo"]
+            panels = [F._label(base, f"{fl['lamina']} ({grupo}) | {v}: imagem de entrada"),
                       F._label(g, f"anotado: {len(gm)} micro, {len(gc)} capilares"),
                       F._label(p, f"modelo: {row['micro_n']} micro, {row['capilar_n']} capilares")]
             dest.parent.mkdir(parents=True, exist_ok=True)

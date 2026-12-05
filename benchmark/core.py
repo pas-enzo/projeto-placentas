@@ -48,6 +48,7 @@ class RunSpec:
     extra: dict = field(default_factory=dict)  # family-specific training arguments
     eval: dict = field(default_factory=dict)   # e.g. {"max_fields": 2} for smoke tests
     tags: list = field(default_factory=list)
+    view: str = ""                 # variante da vista: "" = padrão; "1c" = capilar com só a classe Capilar
 
     def __post_init__(self):
         if self.task not in TASKS:
@@ -57,6 +58,8 @@ class RunSpec:
         """What defines the experiment (tags and eval limits are bookkeeping, not part of identity... except eval)."""
         d = asdict(self)
         d.pop("tags")
+        if not d["view"]:  # vista padrão: fica fora da identidade, para não mudar o hash das execuções já feitas
+            d.pop("view")
         return d
 
     def hash(self) -> str:
@@ -65,7 +68,8 @@ class RunSpec:
     def run_id(self) -> str:
         stem = Path(self.model).stem
         fold = "" if self.fold == "primary" else f"__{self.fold}"
-        return f"{self.task}__{self.family}__{stem}__{self.norm}{fold}__s{self.seed}__{self.hash()}"
+        norm = f"{self.norm}-{self.view}" if self.view else self.norm
+        return f"{self.task}__{self.family}__{stem}__{norm}{fold}__s{self.seed}__{self.hash()}"
 
 
 def expand_matrix(cfg: dict) -> list[RunSpec]:
@@ -124,6 +128,8 @@ def fold_name(fold: str) -> str:
 def view_dir(spec: RunSpec, coco: bool = False) -> Path:
     """Directory of the dataset view this run trains on."""
     base = "micro_stretch640" if spec.task == "micro" else "capilar_tiles3x3"
+    if spec.view:
+        base += f"_{spec.view}"
     suffix = "" if spec.norm == "none" else f"_{spec.norm}"
     root = DATASETS / fold_name(spec.fold)
     return (root / "coco" / f"{base}{suffix}") if coco else (root / f"{base}{suffix}")

@@ -254,6 +254,15 @@ def predict_batch(
     )
 
 
+# Title + legend block: never scroll (Gradio gave it its own scrollbar when the content overflowed by a few px).
+_HEADER_CSS = """
+#app-header, #app-header .prose, #app-header .md, #app-header > div {
+    overflow: visible !important;
+    max-height: none !important;
+}
+"""
+
+
 def _legend_html() -> str:
     """Compact swatches; vertically aligned with label text."""
     return """
@@ -315,7 +324,7 @@ def build_app() -> gr.Blocks:
     with gr.Blocks(
         title="Histomorfometria Placentária Equina",
         theme=theme,
-        css=HOVER_CSS,
+        css=HOVER_CSS + _HEADER_CSS,
         head=HOVER_HEAD,
     ) as demo:
         # Legend lives in the same Markdown block so left edge matches the title.
@@ -326,7 +335,8 @@ def build_app() -> gr.Blocks:
 Envie um **FOV nativo** (4140 × 3096 px) para quantificar microcotilédones e/ou capilares.
 
 {_legend_html()}
-            """.strip()
+            """.strip(),
+            elem_id="app-header",
         )
         with gr.Accordion("Como a área é calculada?", open=False):
             gr.Markdown(_area_factors_md(_CFG))

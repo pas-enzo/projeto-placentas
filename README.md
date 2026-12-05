@@ -1,88 +1,78 @@
 # projeto placentas — histomorfometria equina
 
-Repositório do TCC/projeto: segmentação de **microcotilédones** (RF-DETR Seg Large) e **capilares** (YOLO11s-seg + SAHI), figuras e texto Methods/Results.
+Segmentação de **microcotilédones** (YOLO26s-seg) e **capilares** (YOLO11s-seg + SAHI) em campos histológicos de placenta
+equina, com interface gráfica, benchmark de modelos e os scripts que geram números, tabelas e figuras da monografia e do
+artigo veterinário.
 
-## Onde está o quê (raiz)
+## Organização do projeto (`D:\projeto_placentas_clayton`)
+
+Este repositório guarda **só código**. Dados, resultados e textos ficam em pastas irmãs; todos os caminhos estão em
+[`caminhos.py`](caminhos.py) (a raiz pode ser trocada pela variável de ambiente `PLACENTAS_RAIZ`).
+
+```text
+D:\projeto_placentas_clayton\
+├── datasets\          originais\ (180 anotadas, externas 90/150, externas anotadas), splits_por_egua\ (6 folds), legado\
+├── modelos\           pre_treinados\ (ultralytics, torchvision, rfdetr), adotados\ (pesos da interface)
+├── experimentos\      benchmark\ (um treino por pasta + results.csv), inferencias\, logs\
+├── escritos\          monografia\, artigo_vet\ (latex, entregas_isadora, referencias), artigo_computacao\
+└── repo\              este repositório
+```
+
+## Repositório
 
 | Pasta | Papel |
 |-------|-------|
-| [`pipeline/`](pipeline/) | **Inferência unificada** (CLI → CSV + overlays) |
-| [`v2_rfdetr_seg_large_opt_v1/`](v2_rfdetr_seg_large_opt_v1/) | **Pipeline 1 — campeão** microcotiledone |
-| [`v3_capilar_yolo11s/`](v3_capilar_yolo11s/) | **Pipeline 2 — campeão** capilar (tile + FOV/SAHI) |
-| [`figs/`](figs/) | Figuras Methods/Results (JPGs, CSVs) |
-| [`scripts/`](scripts/) | Utilitários (data, figs, results) |
-| [`paper/`](paper/) | LaTeX do artigo |
-| [`docs/`](docs/) | Inventário de experimentos |
-| [`archive/`](archive/) | Experimentos legados, backups, pesos base |
+| [`pipeline/`](pipeline/) | Inferência unificada: CLI e interface Gradio (FOV nativo → contagens, áreas em µm², overlays) |
+| [`benchmark/`](benchmark/) | Treino e avaliação dos modelos (runner, adaptadores, métricas, configs das fases) |
+| [`scripts/dados/`](scripts/dados/) | Split por égua, vistas de treino, normalização de cor |
+| [`scripts/treino/`](scripts/treino/) | Filas de treino e de inferência, supervisor, auditoria do lote efetivo |
+| [`scripts/analises/`](scripts/analises/) | Inferência nas imagens externas, dataset × modelo (inclusive fora do fold), seis folds, tempos |
+| [`scripts/entregas/`](scripts/entregas/) | Planilhas e imagens entregues à veterinária |
+| [`scripts/figuras/`](scripts/figuras/) | `monografia/`, `artigo_vet/` e `slides/`: figuras, tabelas e trechos de texto |
+| [`data/splits/`](data/splits/) | Manifestos do split por égua |
+| [`docs/`](docs/) | Plano do benchmark e inventário de experimentos |
+| [`legado/`](legado/) | Experimentos e scripts antigos (split aleatório, RF-DETR Seg Large, v3 capilar), mantidos para rastreabilidade |
+| `outputs/` | Saídas da interface e arquivos temporários (fora do git) |
 
-Mapa detalhado run → notebook → artefatos: [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
+## Modelos adotados
 
-## Campeões (paper)
+Treinados no fold principal do split por égua (teste ZAZA, validação TOSTADA); pesos em `modelos\adotados\` (procedência em
+`ORIGEM.txt`). O limiar de confiança é o que maximiza o F1 na égua de validação.
 
-| Pipeline | Pasta | Notebook | Run | conf\* |
-|----------|-------|----------|-----|-------|
-| Microcotiledone | `v2_rfdetr_seg_large_opt_v1` | `notebooks/rfdetr_seg_large_opt_v1_train_eval.ipynb` | `seg_large_r672_auto` | 0.44 |
-| Capilar (tile) | `v3_capilar_yolo11s` | `notebooks/01_yolo11s_capilar_train_v4.ipynb` | `capilar_yolo11s_tiled_v4` | 0.33 |
-| Capilar (FOV) | idem | `notebooks/02_yolo11s_capilar_field_sahi.ipynb` | mesmo peso + SAHI | 0.33 |
+| Estrutura | Modelo | Entrada | conf\* | Área |
+|-----------|--------|---------|-------|------|
+| Microcotilédone | YOLO26s-seg | campo esticado para 640×640 | 0.50 | ≈0.3557 µm²/px² (espaço esticado) |
+| Capilar | YOLO11s-seg + SAHI | campo nativo, janelas 1380×1032, sobreposição 0.2 | 0.30 | ≈0.01137 µm²/px² (nativo) |
 
-## Pipeline de inferência (produto)
+Calibração: barra de 50 µm = 469 px no campo nativo (4140×3096). O backend RF-DETR antigo continua disponível em
+`pipeline/config.py` (`micro_backend = "rfdetr"`), com o peso em `legado/`.
 
-Pacote [`pipeline/`](pipeline/) — FOV nativo → contagens + área (µm²) + overlays.
-
-| Head | Modelo | Pré-processamento | conf\* | Área |
-|------|--------|-------------------|-------|------|
-| Microcotiledone (`micro_backend = "rfdetr"`, artigo) | RF-DETR Seg Large (`seg_large_r672_auto`) | stretch não-proporcional → 640×640 | 0.44 | ≈0.3557 µm²/px² (espaço stretch) |
-| Microcotiledone (`micro_backend = "yolo"`, **padrão**, TCC) | YOLO11s-seg (`placentas_v11_aug_v2`) | idem | 0.46 | idem |
-
-O modelo de microcotilédones é escolhido em [`pipeline/config.py`](pipeline/config.py), no campo `micro_backend` (vale para CLI e GUI). `--micro` na CLI sobrescreve pontualmente.
-| Capilar | YOLO11s-seg + SAHI (`capilar_yolo11s_tiled_v4`) | FOV nativo, slice 1380×1032, ov 0.2 | 0.33 | ≈0.01137 µm²/px² (nativo) |
-
-Validação micro (27 campos, mesmo protocolo de matching e S(c) = 0.6·F1 + 0.3·IoU + 0.1·(1 − erro de área)):
-
-| Modelo | conf\* | P | R | F1 | IoU médio | Erro de área | S(c) |
-|--------|-------|---|---|----|-----------|--------------|------|
-| RF-DETR Seg Large | 0.44 | 0.893 | 0.910 | 0.901 | 0.905 | 0.70% | 0.912 |
-| YOLO11s-seg | 0.46 | 0.906 | 0.872 | 0.889 | 0.881 | 0.62% | 0.897 |
+## Uso
 
 ```bash
-# Ambiente conda do projeto (ajuste o path se necessário)
+# CLI
 D:\miniconda3\envs\PROJETO_PLACENTAS\python.exe -m pipeline ^
   --input caminho\para\fov_ou_pasta ^
   --output outputs\run01 ^
   --mode both
-```
 
-Flags úteis: `--micro rfdetr|yolo`, `--mode micro|capilar|both`, `--micro-conf`, `--capilar-conf`, `--micro-ckpt`, `--no-overlays`, `--device cuda:0|cpu`. O CSV traz a coluna `micro_model` com o modelo usado.
-
-Saídas em `--output`: `results.csv`, `summary.json`, `overlays/*_overlay.jpg` (original | máscaras: micro=verde vivo+contorno amarelo, capilar=ciano+contorno amarelo).
-
-### GUI (Gradio)
-
-```bash
+# Interface (abre em http://127.0.0.1:7860)
 D:\miniconda3\envs\PROJETO_PLACENTAS\python.exe -m pipeline.app_gradio
+
+# Benchmark: estado de uma fase
+D:\miniconda3\envs\PROJETO_PLACENTAS\python.exe -m benchmark.runner status benchmark/configs/phase9_reinhard_seisfolds.yaml
 ```
 
-Abre em [http://127.0.0.1:7860](http://127.0.0.1:7860). Os pesos carregam na primeira inferência do modo escolhido; o modelo de microcotilédones segue `micro_backend` do `config.py`.
+Flags úteis da CLI: `--micro rfdetr|yolo`, `--mode micro|capilar|both`, `--micro-conf`, `--capilar-conf`, `--micro-ckpt`,
+`--no-overlays`, `--device cuda:0|cpu`. Saídas: `results.csv`, `summary.json`, `overlays/*_overlay.jpg`.
 
-- **Imagem Única:** upload FOV (sem webcam) → tipo de análise → painéis Original | Predição + métricas. Abaixo, a **Predição interativa**: passar o mouse sobre uma instância destaca o contorno e mostra número, área (µm²) e confiança; roda do mouse dá zoom, arrastar move e duplo clique volta ao enquadramento inteiro.
-- **Lote:** várias FOVs → galeria de overlays, tabela por imagem, resumo e download de `results.csv` + ZIP (CSV + overlays). Cada lote fica salvo em `outputs/app/lote/placentas_lote_<data>_<hora>/`.
-
-O cache do Gradio (uploads e downloads) fica em `outputs/app/gradio_cache/`, fora do C:. As duas pastas são ignoradas pelo git e podem ser apagadas a qualquer momento.
-
-## Scripts
-
-```text
-scripts/data/      # split / tiling de dataset
-scripts/figs/      # gera fig2–fig4 em figs/
-scripts/results/   # consolida métricas e plots em figs/results/
-```
+Na interface, a aba **Imagem Única** mostra Original | Predição, as métricas e a predição interativa (passar o mouse destaca
+a instância com número, área e confiança). A aba **Lote** gera galeria, tabela por imagem, resumo e ZIP; cada lote fica em
+`outputs/app/lote/`. O cache do Gradio fica em `outputs/app/gradio_cache/`.
 
 ## O que vai no git
 
 | Versionar | Não versionar |
 |-----------|----------------|
-| `figs/results/` (tabelas/plots do paper) | `**/iou_viz/`, `**/iou_imaging/` |
-| `*/artifacts*/benchmarks/` e `reports/` (CSV/JSON leves) | `**/runs/`, `*.pt`, `*.pth` |
-| Notebooks, scripts, READMEs | `archive/weights_base/*.pt` |
-
-Overlays IoU regeneram pelos notebooks; métricas leves e figuras do paper ficam no repo.
+| Código, configs, manifestos de split, READMEs | `*.pt`, `*.pth`, `**/runs/`, `outputs/` |
+| Métricas leves do legado (`legado/**/benchmarks/`, `reports/`) | Dados, resultados de treino e textos (ficam fora do repositório) |

@@ -28,4 +28,4 @@ Ver [`archive/README.md`](../archive/README.md).
 
 ## Figuras Results
 
-Geradas / consolidadas sob `figs/results/` pelos scripts em `scripts/results/`.
+Geradas / consolidadas sob `figs/results/` pelos scripts em `legado/scripts/results/`.

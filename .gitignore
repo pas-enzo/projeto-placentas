@@ -20,39 +20,39 @@ Thumbs.db
 *.pt
 
 # Base / downloaded weights (local only). Keep README.
-archive/weights_base/**
-!archive/weights_base/README.md
+legado/archive/weights_base/**
+!legado/archive/weights_base/README.md
 
 # --- Training run directories (checkpoints, Ultralytics logs) ---
 **/runs/
-archive/experiments/root_runs/
+legado/archive/experiments/root_runs/
 
 # --- Heavy overlay images (regenerate from notebooks) ---
 **/iou_viz/
 **/iou_imaging/
 
 # Capillary stain-preview JPGs (local only)
-v3_capilar_yolo11s/artifacts_*/stain_preview/
+legado/v3_capilar_yolo11s/artifacts_*/stain_preview/
 
 # Capillary: ignore generated trees except light metrics (benchmarks + reports)
-v3_capilar_yolo11s/artifacts_*/**
-!v3_capilar_yolo11s/artifacts_*/
-!v3_capilar_yolo11s/artifacts_*/benchmarks/
-!v3_capilar_yolo11s/artifacts_*/benchmarks/**
-!v3_capilar_yolo11s/artifacts_*/reports/
-!v3_capilar_yolo11s/artifacts_*/reports/**
+legado/v3_capilar_yolo11s/artifacts_*/**
+!legado/v3_capilar_yolo11s/artifacts_*/
+!legado/v3_capilar_yolo11s/artifacts_*/benchmarks/
+!legado/v3_capilar_yolo11s/artifacts_*/benchmarks/**
+!legado/v3_capilar_yolo11s/artifacts_*/reports/
+!legado/v3_capilar_yolo11s/artifacts_*/reports/**
 
 # Keep empty placeholder if present
-!v3_capilar_yolo11s/artifacts/.gitkeep
+!legado/v3_capilar_yolo11s/artifacts/.gitkeep
 
 # Microcotyledon (RF-DETR Large): keep benchmarks/reports/preprocessing; drop runs + iou
-v2_rfdetr_seg_large_opt_v1/artifacts/runs/
+legado/v2_rfdetr_seg_large_opt_v1/artifacts/runs/
 
 # Archived RF-DETR early run dumps (if any remain outside **/runs/
-archive/experiments/root_runs/)
-archive/experiments/v2_rf_detr_early/runs/*
-!archive/experiments/v2_rf_detr_early/runs/.gitkeep
-archive/experiments/v2_rfdetr_seg_small/artifacts/runs/
+legado/archive/experiments/root_runs/)
+legado/archive/experiments/v2_rf_detr_early/runs/*
+!legado/archive/experiments/v2_rf_detr_early/runs/.gitkeep
+legado/archive/experiments/v2_rfdetr_seg_small/artifacts/runs/
 
 # Pipeline local runs
 outputs/

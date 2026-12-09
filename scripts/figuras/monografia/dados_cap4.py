@@ -15,7 +15,7 @@ F_MICRO = (50 / 469) ** 2 * (4140 / 640) * (3096 / 640)
 F_CAP = (50 / 469) ** 2
 MARES = ["ROSILHA-M", "TORDILHA", "TP", "ZAINA-679", "ZAZA", "TOSTADA"]
 d = pd.read_csv(R / "results.csv")
-d = d[d.norm == "none"].copy()
+d = d[(d.norm == "none") & ~d.run_id.str.contains("-1c")].copy()  # fase 10 (so a classe Capilar) fica fora do Cap. 4
 d["mare"] = d.fold.map(lambda f: "ZAZA" if f == "primary" else f.split("_val-")[0].replace("test-", ""))
 
 

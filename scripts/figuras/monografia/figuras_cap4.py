@@ -68,6 +68,7 @@ def letra(ax, t, dx=-.02, dy=1.04):
 
 def load():
     d = pd.read_csv(R / "results.csv")
+    d = d[~d.run_id.str.contains("-1c")]  # fase 10 (capilar so com a classe Capilar) fica fora do Cap. 4
     d["mare"] = d.fold.map(lambda f: "ZAZA" if f == "primary" else f.split("_val-")[0].replace("test-", ""))
     return d
 

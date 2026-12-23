@@ -52,7 +52,7 @@ def summary(F):
 
 
 res = {"fields": {}, "mare": {}, "six": {}}
-for task, models in (("micro", ["yolo26s-seg.pt", "yolo26m-seg.pt", "yolo11m-seg.pt"]), ("capilar", ["yolo11s-seg.pt", "yolo26s-seg.pt"])):
+for task, models in (("micro", ["yolo26s-seg.pt", "yolo26m-seg.pt", "yolo11m-seg.pt"]), ("capilar", ["yolo11n-seg.pt", "yolo11s-seg.pt"])):
     for m in models:
         F = fields(task, m)
         F.to_csv(OUT / f"campos_{task}_{m.split('-')[0]}.csv", index=False)
@@ -77,8 +77,8 @@ json.dump(res, open(OUT / "cap4_numeros.json", "w"), indent=1, default=float)
 
 # ---- conferencias com o texto antigo
 print("MICRO 26s seis egua: ", {k: [round(x, 3) for x in v] for k, v in res["six"]["micro/yolo26s-seg.pt"].items() if isinstance(v, list)})
-print("CAP 11s seis egua: ", {k: [round(x, 3) for x in v] for k, v in res["six"]["capilar/yolo11s-seg.pt"].items() if isinstance(v, list)})
-for k in ("micro/yolo26s-seg.pt", "capilar/yolo11s-seg.pt"):
+print("CAP 11n seis egua: ", {k: [round(x, 3) for x in v] for k, v in res["six"]["capilar/yolo11n-seg.pt"].items() if isinstance(v, list)})
+for k in ("micro/yolo26s-seg.pt", "capilar/yolo11n-seg.pt"):
     s = res["fields"][k]
     print(k, "SOMA", {a: round(v, 3) if not isinstance(v, list) else [round(x, 1) for x in v] for a, v in s["sum"].items()})
     print(k, "UNIAO", {a: round(v, 3) if not isinstance(v, list) else [round(x, 1) for x in v] for a, v in s["uni"].items()})

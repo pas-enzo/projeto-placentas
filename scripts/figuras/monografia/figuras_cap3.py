@@ -173,7 +173,7 @@ def fig_selecao():
              "10 modelos YOLO", "YOLO26m\nYOLO26s\nYOLO11m",
              "AP de máscara\nna validação do\nfold principal"),
             ("Capilares", YELLOW, 1.45,
-             "6 variantes YOLO\n(n e s de v8, 11 e 26)", "YOLO11s\nYOLO26s",
+             "6 variantes YOLO\n(n e s de v8, 11 e 26)", "YOLO11n\nYOLO11s",
              "AP de máscara na\nvalidação; exceções\ndescritas no texto")]
     for name, c, y, s1, s2, rk in rows:
         ax.text(0.0, y + 1.78, name, fontsize=8.4, fontweight="bold", color=c if c != YELLOW else "#a87500")
@@ -298,7 +298,7 @@ def fig_pipeline():
     cin, cmi, cca, cme, cou = ("#eef3fb", BLUE), ("#eef3fb", BLUE), ("#fdf6e3", YELLOW), ("#e8f6f0", AQUA), ("#f3f2ee", INK2)
     box(ax, 0.0, 2.65, 2.0, 1.5, "Entrada", "campos nativos\n4140 × 3096 px\n(um ou vários)", fc=cin[0], ec=cin[1], bs=6.6)
     box(ax, 2.6, 4.55, 3.0, 1.9, "Microcotilédones", "esticar para 640 × 640\nYOLO26s\nmáscaras no campo nativo", fc=cmi[0], ec=cmi[1], bs=6.6)
-    box(ax, 2.6, 0.35, 3.0, 1.9, "Capilares", "janelas de 1380 × 1032\nYOLO11s e fusão (SAHI)\nmáscaras no campo nativo", fc=cca[0], ec=cca[1], bs=6.6)
+    box(ax, 2.6, 0.35, 3.0, 1.9, "Capilares", "janelas de 1380 × 1032\nYOLO11n e fusão (SAHI)\nmáscaras no campo nativo", fc=cca[0], ec=cca[1], bs=6.6)
     box(ax, 6.2, 2.65, 2.4, 1.5, "Medidas", "por instância e\npor campo, em µm\n(0,1066 µm/px)", fc=cme[0], ec=cme[1], bs=6.6)
     box(ax, 9.1, 3.45, 2.9, 3.0, "Pacote de saída", "tabela por imagem\ntabela por instância\nanotações COCO\nsobreposições\nmáscaras binárias\nconfiguração e versões", fc=cou[0], ec=cou[1], bs=6.6)
     box(ax, 9.1, 0.35, 2.9, 2.55, "Interface Gradio", "imagem única ou lote\nmáscaras sobre o tecido\nárea e confiança ao passar\no mouse; tabelas e\ndownload do pacote", fc="white", ec=INK, bs=6.6)

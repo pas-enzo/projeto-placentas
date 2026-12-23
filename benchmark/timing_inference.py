@@ -49,6 +49,7 @@ def _run_dir(results: Path, task: str, model: str) -> Path:
 
     df = pd.read_csv(results / "results.csv")
     r = df[(df.task == task) & (df.model == model) & (df.fold == "primary") & (df.norm == "none")]
+    r = r[~r.run_id.str.contains("__none-")]  # skip view variants such as the single-class capillary run (__none-1c)
     if len(r) != 1:
         raise RuntimeError(f"esperava 1 execução para {task}/{model} (fold principal, sem norm.), achei {len(r)}")
     return results / r.run_id.iloc[0]

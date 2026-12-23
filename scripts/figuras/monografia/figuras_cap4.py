@@ -136,7 +136,7 @@ def stats_norm():
 # ------------------------------------------------------------------ ranking dos modelos no fold principal
 def fig_ranking():
     prim = BASE[BASE.fold == "primary"]
-    finalistas = {"micro": {"yolo26m-seg.pt", "yolo26s-seg.pt", "yolo11m-seg.pt"}, "capilar": {"yolo11s-seg.pt", "yolo26s-seg.pt"}}
+    finalistas = {"micro": {"yolo26m-seg.pt", "yolo26s-seg.pt", "yolo11m-seg.pt"}, "capilar": {"yolo11n-seg.pt", "yolo11s-seg.pt"}}
     depois = {"micro": {"maskrcnn_resnet50_fpn", "maskrcnn_resnet50_fpn_v2", "rfdetr-seg-nano"},
               "capilar": {"maskrcnn_resnet50_fpn", "yolov8m-seg.pt", "yolov9c-seg.pt", "yolo11m-seg.pt", "yolo26m-seg.pt"}}
     fig, axes = plt.subplots(1, 2, figsize=(6.4, 4.4), dpi=300, gridspec_kw={"width_ratios": [1, 1]})
@@ -185,7 +185,7 @@ def fig_ranking():
 # ------------------------------------------------------------------ finalistas nas seis rotacoes e a regra do 1 erro-padrao
 def fig_selecao():
     spec = {"micro": (["yolo26m-seg.pt", "yolo26s-seg.pt", "yolo11m-seg.pt"], "yolo26s-seg.pt", BLUE, "Microcotilédones"),
-            "capilar": (["yolo11s-seg.pt", "yolo26s-seg.pt"], "yolo11s-seg.pt", YELLOW, "Capilares")}
+            "capilar": (["yolo11s-seg.pt", "yolo11n-seg.pt"], "yolo11n-seg.pt", YELLOW, "Capilares")}
     fig, axes = plt.subplots(2, 1, figsize=(6.4, 4.0), dpi=300, gridspec_kw={"height_ratios": [3, 2]})
     out = {}
     for ax, (task, (mods, adot, cor, tit)) in zip(axes, spec.items()):
@@ -235,7 +235,7 @@ def _pm(task, m):
 
 def fig_egua():
     spec = {"micro": (["yolo26m-seg.pt", "yolo11m-seg.pt", "yolo26s-seg.pt"], "yolo26s-seg.pt", BLUE, "Microcotilédones"),
-            "capilar": (["yolo26s-seg.pt", "yolo11s-seg.pt"], "yolo11s-seg.pt", YELLOW, "Capilares")}
+            "capilar": (["yolo11s-seg.pt", "yolo11n-seg.pt"], "yolo11n-seg.pt", YELLOW, "Capilares")}
     fig, axes = plt.subplots(2, 2, figsize=(6.4, 4.3), dpi=300, sharex=True)
     x = np.arange(6)
     for j, (task, (mods, adot, cor, tit)) in enumerate(spec.items()):
@@ -271,7 +271,7 @@ def fig_egua():
 
 # ------------------------------------------------------------------ capilares anotados x preditos por egua (TOSTADA)
 def fig_capilar():
-    s = six("capilar", "yolo11s-seg.pt")
+    s = six("capilar", "yolo11n-seg.pt")
     rows = []
     for m in MARES:
         p = json.load(open(R / s.loc[m, "run_id"] / "perimage_test.json"))["field"]["rows"]
@@ -390,8 +390,8 @@ def ccc(x, y):
     return 2 * np.mean((x - x.mean()) * (y - y.mean())) / (x.var() + y.var() + (x.mean() - y.mean()) ** 2)
 
 
-PAIN = [("micro", "yolo26s-seg.pt", "a", "Microcotilédones, área (10³ µm²)", 1e-3), ("capilar", "yolo11s-seg.pt", "a", "Capilares, área (10³ µm²)", 1e-3),
-        ("micro", "yolo26s-seg.pt", "n", "Microcotilédones, por campo", 1), ("capilar", "yolo11s-seg.pt", "n", "Capilares, por campo", 1)]
+PAIN = [("micro", "yolo26s-seg.pt", "a", "Microcotilédones, área (10³ µm²)", 1e-3), ("capilar", "yolo11n-seg.pt", "a", "Capilares, área (10³ µm²)", 1e-3),
+        ("micro", "yolo26s-seg.pt", "n", "Microcotilédones, por campo", 1), ("capilar", "yolo11n-seg.pt", "n", "Capilares, por campo", 1)]
 
 
 def fig_concord():
@@ -484,7 +484,7 @@ def fig_eficiencia():
     man = {"Campo completo": 2417.2, "Capilares": 2103.4, "Microcotilédones": 313.8}
     j = json.load(open(R / "inference_timing.json"))["rows"]
     tm = next(r for r in j if r["task"] == "micro" and r["model"] == "yolo26s-seg.pt")["fp32"]["mean_s"]
-    tc = next(r for r in j if r["task"] == "capilar" and r["model"] == "yolo11s-seg.pt")["fp32"]["mean_s"]
+    tc = next(r for r in j if r["task"] == "capilar" and r["model"] == "yolo11n-seg.pt")["fp32"]["mean_s"]
     pip = {"Campo completo": tm + tc, "Capilares": tc, "Microcotilédones": tm}
     fig, ax = plt.subplots(figsize=(6.4, 2.9), dpi=300)
     y = np.arange(3)[::-1]
@@ -519,11 +519,15 @@ def fig_eficiencia():
 
 
 # ------------------------------------------------------------------ exemplos qualitativos (predicoes fora da dobra)
+# ZAZA e TOSTADA previstas pelo YOLO26s (micro) e pelo YOLO11n (capilar) do fold em que cada egua e o teste
+PRED_EXEMPLOS = "OOF_none_cap11n"
+
+
 def fig_exemplos():
     from scripts.analises import dataset_vs_modelo as V
     from scripts.analises import fluxo as Fx
     gt = pd.read_csv(V.OUT / "gt.csv")
-    pr = pd.DataFrame([json.load(open(p, encoding="utf-8")) for p in sorted((V.OUT / "pred" / "OOF_none").glob("*.json"))])
+    pr = pd.DataFrame([json.load(open(p, encoding="utf-8")) for p in sorted((V.OUT / "pred" / PRED_EXEMPLOS).glob("*.json"))])
     m = gt.merge(pr, on="lamina", suffixes=("_gt", "_pr"))
     m["erro_n"] = (m.capilar_n_pr - m.capilar_n_gt)
     # campos escolhidos: ZAZA com erro de contagem proximo da mediana da egua; TOSTADA idem (subestima, como a egua toda)
@@ -541,7 +545,7 @@ def fig_exemplos():
         fl = fields[r.lamina]
         img = cv2.imread(str(V.input_path(fl, "none")))
         H, W = img.shape[:2]
-        z = np.load(V.OUT / "pred" / "OOF_none" / f"{r.lamina}.npz")
+        z = np.load(V.OUT / "pred" / PRED_EXEMPLOS / f"{r.lamina}.npz")
         gm, gc = V.gt_instances(fl)
         rows.append((eg, r, img, gm, gc, Fx.unpack(z, "micro"), Fx.unpack(z, "cap")))
     fig, axes = plt.subplots(3, 3, figsize=(6.4, 5.7), dpi=300)

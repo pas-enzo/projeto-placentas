@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Callable
 
@@ -35,8 +36,14 @@ def _masks_from_sahi(
     return masks, confs, areas_px, int(union.sum())
 
 
+def _model_name(ckpt: Path) -> str:
+    """Display name from the checkpoint path, e.g. .../capilar_yolo11n_fold_principal.pt -> 'YOLO11n-seg + SAHI'."""
+    m = re.search(r"yolo(v?\d+[nsmlxc])", str(ckpt).lower())
+    return f"YOLO{m.group(1)}-seg + SAHI" if m else "YOLO-seg + SAHI"
+
+
 class CapilarModel:
-    """YOLO11s-seg + SAHI sliced inference on native FOV."""
+    """YOLO-seg (YOLO11n by default) + SAHI sliced inference on native FOV."""
 
     def __init__(self, cfg: PipelineConfig | None = None, device: str | None = None):
         from sahi import AutoDetectionModel
@@ -97,7 +104,7 @@ class CapilarModel:
             area_um2=float(sum(areas_px)) * factor,
             masks=masks,
             confidences=confs,
-            model_name="YOLO11s-seg + SAHI",
+            model_name=_model_name(self.cfg.capilar_ckpt_path),
             areas_um2=[a * factor for a in areas_px],
             area_union_px=float(union_px),
             area_union_um2=union_px * factor,

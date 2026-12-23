@@ -81,10 +81,11 @@ class PipelineConfig:
         UM_PER_PX_NATIVE**2 * (NATIVE_W / MICRO_CANVAS) * (NATIVE_H / MICRO_CANVAS)
     )  # ≈ 0.3557
 
-    # Capillary (YOLO11s-seg + SAHI on native FOV). Benchmark champion, mare-wise split (primary fold), conf* 0.30 on
-    # validation tiles. Previous champion: legado/v3_capilar_yolo11s/runs/capilar_yolo11s_tiled_v4/weights/best.pt, conf 0.33.
-    capilar_ckpt: str = field(default_factory=lambda: _adotado("capilar_yolo11s_fold_principal.pt"))
-    capilar_conf: float = 0.30
+    # Capillary (YOLO11n-seg + SAHI on native FOV). Chosen by the one-standard-error rule between the two capillary
+    # finalists (YOLO11n and YOLO11s, six mare-wise folds); weights of the primary fold, conf* 0.25 on validation tiles.
+    # Previous default: capilar_yolo11s_fold_principal.pt (conf* 0.30), still in modelos/adotados (used by the vet article).
+    capilar_ckpt: str = field(default_factory=lambda: _adotado("capilar_yolo11n_fold_principal.pt"))
+    capilar_conf: float = 0.25
     capilar_imgsz: int = 640
     capilar_slice_w: int = 1380
     capilar_slice_h: int = 1032

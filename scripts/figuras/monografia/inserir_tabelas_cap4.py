@@ -15,7 +15,7 @@ NL = "\n"
 def tabelas():
     t = T.pareado()
     linhas = (T.tabela_variantes() + T.tabela_egua("micro", "yolo26s-seg.pt", "Desempenho do YOLO26s nos microcotilédones em cada égua de teste.", "tab:mare-micro")
-              + T.tabela_egua("capilar", "yolo11s-seg.pt", "Desempenho do YOLO11s nos capilares (campo inteiro) em cada égua de teste.", "tab:mare-cap")
+              + T.tabela_egua("capilar", "yolo11n-seg.pt", "Desempenho do YOLO11n nos capilares (campo inteiro) em cada égua de teste.", "tab:mare-cap")
               + T.tabela_pareado(t) + T.tabela_norm() + T.tabela_conc() + T.tabela_tempos())
     txt = NL.join(linhas)
     blocos = re.split(r"(?<=\\end\{table\})\s*\n", txt)

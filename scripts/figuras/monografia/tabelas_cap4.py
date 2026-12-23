@@ -129,10 +129,10 @@ def pooled_rows(task, model):
 
 
 def pareado():
-    """26s x 11m e 26s x 26m (micro); 11s x 26s (capilar): 180 campos reunidos, bootstrap pareado de 2000 reamostragens, Holm por tarefa."""
+    """26s x 11m e 26s x 26m (micro); 11n x 11s (capilar): 180 campos reunidos, bootstrap pareado de 2000 reamostragens, Holm por tarefa."""
     idx = np.random.default_rng(0).integers(0, 180, (2000, 180))
     res = []
-    for task, ref, others in (("micro", "yolo26s-seg.pt", ["yolo11m-seg.pt", "yolo26m-seg.pt"]), ("capilar", "yolo11s-seg.pt", ["yolo26s-seg.pt"])):
+    for task, ref, others in (("micro", "yolo26s-seg.pt", ["yolo11m-seg.pt", "yolo26m-seg.pt"]), ("capilar", "yolo11n-seg.pt", ["yolo11s-seg.pt"])):
         pr = pooled_rows(task, ref)
         bt = pd.DataFrame([stat_values(pr, i) for i in idx])
         sub = []
@@ -217,7 +217,7 @@ def tabela_norm():
 def tabela_conc():
     L = []
     for task, mod, titulo, label in (("micro", "yolo26s-seg.pt", "Concordância entre o YOLO26s e a anotação, campo a campo, para os microcotilédones.", "tab:conc-micro"),
-                                     ("capilar", "yolo11s-seg.pt", "Concordância entre o YOLO11s e a anotação, campo a campo, para os capilares.", "tab:conc-cap")):
+                                     ("capilar", "yolo11n-seg.pt", "Concordância entre o YOLO11n e a anotação, campo a campo, para os capilares.", "tab:conc-cap")):
         s = F.six(task, mod)
         pre = "test_report" if task == "micro" else "test_field"
         zaza = s.loc["ZAZA"]
@@ -277,7 +277,7 @@ if __name__ == "__main__":
             "os resultados absolutos com cada normalização de coloração (Tabela~\\ref{tab:norm-abs}), a concordância das medidas com a anotação (Tabelas~\\ref{tab:conc-micro} e \\ref{tab:conc-cap}) "
             "e os tempos de inferência (Tabela~\\ref{tab:time}).", ""]
     body = (tabela_variantes() + tabela_egua("micro", "yolo26s-seg.pt", "Desempenho do YOLO26s nos microcotilédones em cada égua de teste.", "tab:mare-micro")
-            + tabela_egua("capilar", "yolo11s-seg.pt", "Desempenho do YOLO11s nos capilares (campo inteiro) em cada égua de teste.", "tab:mare-cap")
+            + tabela_egua("capilar", "yolo11n-seg.pt", "Desempenho do YOLO11n nos capilares (campo inteiro) em cada égua de teste.", "tab:mare-cap")
             + tabela_pareado(t) + tabela_norm() + tabela_conc() + tabela_tempos())
     OUT.write_text("\n".join(head + body), encoding="utf-8")
     print("apendice:", OUT, len(body), "linhas")

@@ -14,7 +14,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="pipeline",
         description=(
             "Equine placental histomorphometry: microcotyledon (RF-DETR or YOLO11s-seg) "
-            "+ capillary (YOLO11s-seg / SAHI)."
+            "+ capillary (YOLO11n-seg / SAHI)."
         ),
     )
     p.add_argument(
@@ -49,7 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Override micro conf* (default 0.44 rfdetr / 0.50 yolo).",
     )
-    p.add_argument("--capilar-conf", type=float, default=None, help="Override capilar conf* (default 0.30).")
+    p.add_argument("--capilar-conf", type=float, default=None, help="Override capilar conf* (default 0.25).")
     p.add_argument(
         "--micro-ckpt",
         type=str,
